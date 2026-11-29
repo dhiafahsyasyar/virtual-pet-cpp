@@ -2,21 +2,17 @@
 #include <iostream>
 using namespace std;
 
-// Membuat Queue kosong
 void createQueue(Queue &Q) {
     Q.front = NULL;
     Q.rear = NULL;
 }
 
-// Mengecek apakah Queue kosong
 bool isEmpty(Queue Q) {
     return Q.front == NULL;
 }
 
-// Menambahkan aktivitas ke Queue
-void enqueue(Queue &Q, int idPet, string aktivitas) {
+void enqueue(Queue &Q, int idPet, const string &aktivitas) {
     QueueNode *P = new QueueNode;
-
     P->idPet = idPet;
     P->aktivitas = aktivitas;
     P->next = NULL;
@@ -30,25 +26,22 @@ void enqueue(Queue &Q, int idPet, string aktivitas) {
     }
 }
 
-// Menghapus aktivitas paling depan
-void dequeue(Queue &Q) {
-    if (isEmpty(Q)) {
-        cout << "\nAntrean aktivitas kosong.\n";
-        return;
-    }
+bool dequeue(Queue &Q, int &idPet, string &aktivitas) {
+    if (isEmpty(Q)) return false;
 
     QueueNode *P = Q.front;
+    idPet = P->idPet;
+    aktivitas = P->aktivitas;
 
     Q.front = Q.front->next;
-
     if (Q.front == NULL) {
         Q.rear = NULL;
     }
 
     delete P;
+    return true;
 }
 
-// Menampilkan seluruh antrean
 void printQueue(Queue Q) {
     if (isEmpty(Q)) {
         cout << "\nAntrean aktivitas kosong.\n";
@@ -56,49 +49,22 @@ void printQueue(Queue Q) {
     }
 
     QueueNode *P = Q.front;
-
-    cout << "\n===== ANTREAN AKTIVITAS =====\n";
-
     int nomor = 1;
 
+    cout << "\n======= ANTREAN AKTIVITAS (FIFO) =======\n";
     while (P != NULL) {
-        cout << nomor << ". ID Pet: " << P->idPet;
-        cout << " | Aktivitas: " << P->aktivitas << endl;
-
+        cout << nomor << ". ID Pet: " << P->idPet
+             << " | Aktivitas: " << P->aktivitas << '\n';
         P = P->next;
         nomor++;
     }
 }
 
-// Menghapus aktivitas yang berkaitan dengan Pet tertentu
-void removeActivitiesForPet(Queue &Q, int idPet) {
-    QueueNode *P = Q.front;
-    QueueNode *prev = NULL;
+void clearQueue(Queue &Q) {
+    int idPet;
+    string aktivitas;
 
-    while (P != NULL) {
-        if (P->idPet == idPet) {
-            QueueNode *temp = P;
-
-            if (prev == NULL) {
-                Q.front = P->next;
-            } else {
-                prev->next = P->next;
-            }
-
-            P = P->next;
-
-            if (temp == Q.rear) {
-                Q.rear = prev;
-            }
-
-            delete temp;
-        } else {
-            prev = P;
-            P = P->next;
-        }
-    }
-
-    if (Q.front == NULL) {
-        Q.rear = NULL;
+    while (dequeue(Q, idPet, aktivitas)) {
+        // Menghapus seluruh node antrean.
     }
 }

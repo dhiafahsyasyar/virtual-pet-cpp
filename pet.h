@@ -9,46 +9,51 @@ struct PetInfo {
     int id;
     string nama;
     string jenis;
-    int hunger;
-    int happiness;
-    int energy;
+    int hunger;      // 0 = tidak lapar, 100 = sangat lapar
+    int happiness;   // 0 = sangat sedih, 100 = sangat bahagia
+    int energy;      // 0 = kehabisan energi, 100 = energi penuh
 };
 
-// Data aktivitas
+// Data aktivitas yang sudah selesai
 struct ActivityInfo {
     string aktivitas;
 };
 
-// Node aktivitas (child)
+// Child node: riwayat aktivitas
 struct ActivityNode {
     ActivityInfo info;
     ActivityNode *next;
 };
 
-// Node Pet (parent)
+// Parent node: Pet
 struct PetNode {
     PetInfo info;
     ActivityNode *firstActivity;
     PetNode *next;
 };
 
-// MLL
+// Multi Linked List
 struct ListPet {
     PetNode *first;
 };
 
-// Primitive MLL
+// Operasi dasar MLL
 void createList(ListPet &L);
 PetNode* allocatePet(PetInfo data);
 ActivityNode* allocateActivity(ActivityInfo data);
 void insertPet(ListPet &L, PetNode *P);
 PetNode* findPet(ListPet L, int id);
-void deletePet(ListPet &L, int id);
-void insertActivityHistory(PetNode *P, string aktivitas);
+void insertActivityHistory(PetNode *P, const string &aktivitas);
 
 // Fitur MLL
 void showAllPets(ListPet L);
 void showPetHistory(PetNode *P);
-void updatePetStatus(PetNode *P, string aktivitas);
+void updatePetStatus(PetNode *P, const string &aktivitas);
+void deleteAllPets(ListPet &L);
+
+// Smart Pet Care
+PetNode* findMostHungryPet(ListPet L);
+PetNode* findSaddestPet(ListPet L);
+PetNode* findSleepiestPet(ListPet L);
 
 #endif

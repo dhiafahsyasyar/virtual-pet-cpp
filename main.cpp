@@ -107,15 +107,14 @@ void processActivity(ListPet L, Queue &Q) {
         return;
     }
 
-    QueueNode *P = Q.front;
+    int id;
+    string aktivitas;
 
-    int id = P->idPet;
-    string aktivitas = P->aktivitas;
+    // Mengambil dan menghapus antrean paling depan (FIFO)
+    dequeue(Q, id, aktivitas);
 
+    // Validasi ulang idPet saat diproses
     PetNode *pet = findPet(L, id);
-
-    // Menghapus antrean paling depan
-    dequeue(Q);
 
     if (pet == NULL) {
         cout << "\nPet tidak ditemukan. Aktivitas dibatalkan.\n";
@@ -163,6 +162,8 @@ void removePet(ListPet &L, Queue &Q) {
 
     // Hapus Pet beserta riwayatnya
     deletePet(L, id);
+
+    cout << "\nPet berhasil dihapus beserta riwayat dan antreannya.\n";
 }
 
 // Menu utama
@@ -187,6 +188,7 @@ int main() {
         cout << "5. Process Activity\n";
         cout << "6. View Pet Activity History\n";
         cout << "7. Delete Pet\n";
+        cout << "8. Smart Pet Care\n";
         cout << "0. Exit\n";
 
         cout << "================================\n";
@@ -228,6 +230,10 @@ int main() {
             removePet(L, Q);
         }
 
+        else if (pilihan == 8) {
+            showSmartPetCare(L);
+        }
+
         else if (pilihan == 0) {
             cout << "\nTerima kasih sudah bermain!\n";
         }
@@ -239,13 +245,8 @@ int main() {
     } while (pilihan != 0);
 
     // Membersihkan sisa data sebelum program selesai
-    while (!isEmpty(Q)) {
-        dequeue(Q);
-    }
-
-    while (L.first != NULL) {
-        deletePet(L, L.first->info.id);
-    }
+    clearQueue(Q);
+    deleteAllPets(L);
 
     return 0;
 }

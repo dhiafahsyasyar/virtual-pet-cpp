@@ -65,24 +65,28 @@ void insertActivityHistory(PetNode *P, const string &aktivitas) {
     Q->next = N;
 }
 
+int clampStatus(int nilai) {
+    int hasil = nilai;
+    if (hasil < 0) {
+        hasil = 0;
+    } else if (hasil > 100) {
+        hasil = 100;
+    }
+    return hasil;
+}
+
 void updatePetStatus(PetNode *P, const string &aktivitas) {
     if (P == NULL) return;
 
     if (aktivitas == "Feed") {
-        P->info.hunger -= 25;
-        if (P->info.hunger < 0) P->info.hunger = 0;
+        P->info.hunger = clampStatus(P->info.hunger - 25);
         cout << P->info.nama << " sudah diberi makan!\n";
     } else if (aktivitas == "Play") {
-        P->info.happiness += 20;
-        P->info.energy -= 15;
-
-        if (P->info.happiness > 100) P->info.happiness = 100;
-        if (P->info.energy < 0) P->info.energy = 0;
-
+        P->info.happiness = clampStatus(P->info.happiness + 20);
+        P->info.energy = clampStatus(P->info.energy - 15);
         cout << P->info.nama << " sudah bermain!\n";
     } else if (aktivitas == "Sleep") {
-        P->info.energy += 30;
-        if (P->info.energy > 100) P->info.energy = 100;
+        P->info.energy = clampStatus(P->info.energy + 30);
         cout << P->info.nama << " sudah tidur!\n";
     }
 }
@@ -131,57 +135,85 @@ void showPetHistory(PetNode *P) {
     }
 }
 
-PetNode* findMostHungryPet(ListPet L) {
-    PetNode *P = L.first;
-    PetNode *best = NULL;
+// Satu traversal untuk mencari pet paling lapar, paling sedih, dan paling mengantuk
+void findCarePriority(ListPet L, PetNode *&hungry, PetNode *&saddest, PetNode *&sleepiest) {
+    hungry = NULL;
+    saddest = NULL;
+    sleepiest = NULL;
 
+    PetNode *P = L.first;
     while (P != NULL) {
-        if (best == NULL || P->info.hunger > best->info.hunger) {
-            best = P;
+        if (hungry == NULL || P->info.hunger > hungry->info.hunger) {
+            hungry = P;
+        }
+        if (saddest == NULL || P->info.happiness < saddest->info.happiness) {
+            saddest = P;
+        }
+        if (sleepiest == NULL || P->info.energy < sleepiest->info.energy) {
+            sleepiest = P;
         }
         P = P->next;
     }
-    return best;
 }
 
-PetNode* findSaddestPet(ListPet L) {
-    PetNode *P = L.first;
-    PetNode *best = NULL;
+void showSmartPetCare(ListPet L) {
+    PetNode *hungry;
+    PetNode *saddest;
+    PetNode *sleepiest;
 
-    while (P != NULL) {
-        if (best == NULL || P->info.happiness < best->info.happiness) {
-            best = P;
-        }
-        P = P->next;
+    findCarePriority(L, hungry, saddest, sleepiest);
+
+    if (hungry == NULL) {
+        cout << "\nBelum ada Pet yang terdaftar.\n";
+        return;
     }
-    return best;
+
+    cout << "\n======= SMART PET CARE =======\n";
+    cout << "Paling lapar     : " << hungry->info.nama
+         << " (Hunger " << hungry->info.hunger << ") -> saran: Feed\n";
+    cout << "Paling sedih     : " << saddest->info.nama
+         << " (Happiness " << saddest->info.happiness << ") -> saran: Play\n";
+    cout << "Paling mengantuk : " << sleepiest->info.nama
+         << " (Energy " << sleepiest->info.energy << ") -> saran: Sleep\n";
 }
 
-PetNode* findSleepiestPet(ListPet L) {
-    PetNode *P = L.first;
-    PetNode *best = NULL;
+// Membebaskan seluruh riwayat aktivitas (child list) milik satu Pet
+static void deleteActivities(PetNode *P) {
+    ActivityNode *A = P->firstActivity;
+    while (A != NULL) {
+        ActivityNode *temp = A;
+        A = A->next;
+        delete temp;
+    }
+    P->firstActivity = NULL;
+}
 
-    while (P != NULL) {
-        if (best == NULL || P->info.energy < best->info.energy) {
-            best = P;
-        }
+// Menghapus satu Pet beserta seluruh riwayatnya
+void deletePet(ListPet &L, int id) {
+    PetNode *prev = NULL;
+    PetNode *P = L.first;
+
+    while (P != NULL && P->info.id != id) {
+        prev = P;
         P = P->next;
     }
-    return best;
+
+    if (P != NULL) {
+        if (prev == NULL) {
+            L.first = P->next;
+        } else {
+            prev->next = P->next;
+        }
+        deleteActivities(P);
+        delete P;
+    }
 }
 
 void deleteAllPets(ListPet &L) {
     while (L.first != NULL) {
         PetNode *P = L.first;
         L.first = P->next;
-
-        ActivityNode *A = P->firstActivity;
-        while (A != NULL) {
-            ActivityNode *temp = A;
-            A = A->next;
-            delete temp;
-        }
-
+        deleteActivities(P);
         delete P;
     }
 }

@@ -44,16 +44,17 @@ ActivityNode* allocateActivity(ActivityInfo data);
 void insertPet(ListPet &L, PetNode *P);
 PetNode* findPet(ListPet L, int id);
 void insertActivityHistory(PetNode *P, const string &aktivitas);
+void deletePet(ListPet &L, int id);
+void deleteAllPets(ListPet &L);
 
 // Fitur MLL
+int clampStatus(int nilai);
 void showAllPets(ListPet L);
 void showPetHistory(PetNode *P);
 void updatePetStatus(PetNode *P, const string &aktivitas);
-void deleteAllPets(ListPet &L);
 
-// Smart Pet Care
-PetNode* findMostHungryPet(ListPet L);
-PetNode* findSaddestPet(ListPet L);
-PetNode* findSleepiestPet(ListPet L);
+// Smart Pet Care (satu kali traversal)
+void findCarePriority(ListPet L, PetNode *&hungry, PetNode *&saddest, PetNode *&sleepiest);
+void showSmartPetCare(ListPet L);
 
 #endif

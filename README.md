@@ -1,57 +1,62 @@
-# Virtual Pet Game 
-Virtual Pet Game merupakan permainan simulasi hewan peliharaan berbasis konsol (CLI) menggunakan bahasa C++. Pada permainan ini, pemain dapat memelihara pet dengan melakukan aktivitas seperti memberi makan (*feed*), bermain (*play*), dan tidur (*sleep*). Setiap aktivitas akan memengaruhi kondisi pet dan akan dicatat dalam riwayat aktivitasnya.
+# Virtual Pet Game
 
----
+Virtual Pet Game adalah permainan simulasi hewan peliharaan berbasis konsol (CLI) dalam bahasa C++. Pemain merawat pet dengan aktivitas *feed*, *play*, dan *sleep*. Setiap aktivitas masuk antrean (FIFO), diproses satu per satu, mengubah kondisi pet, lalu dicatat ke riwayat pet.
 
-## Deskripsi & Implementasi Struktur Data
+**Repositori:** https://github.com/dhiafahsyasyar/virtual-pet-cpp
 
-Aplikasi ini menggunakan dua struktur data utama yang saling terhubung:
+## Struktur Data
 
-### 1. Data Pet & Activity History — Menggunakan struktur data nonlinear *Multi Linked List* (`pet.h`, `pet.cpp`)
+| Struktur | Berkas | Fungsi |
+|---|---|---|
+| Multi Linked List (nonlinier) | `pet.h`, `pet.cpp` | Parent `PetNode` (data pet) menunjuk ke child list `ActivityNode` (riwayat aktivitas) |
+| Queue (linier, FIFO) | `queue.h`, `queue.cpp` | Antrean aktivitas yang menunggu diproses (`idPet` + aktivitas) |
 
-Yang digunakan untuk menyimpan data pet beserta riwayat aktivitas yang pernah dilakukan.
+Queue hanya menyimpan ID pet, sehingga saat aktivitas diproses pet dicari ulang dengan `findPet`. Saat pet dihapus, `removeActivitiesForPet` membuang aktivitasnya dari antrean.
 
-- **Data Pet:** ID, nama, jenis pet, hunger, happiness, dan energy.
-- **Data Activity:** Menyimpan riwayat aktivitas yang dilakukan oleh pet.
-- **Operasi:** Menambah pet, menampilkan pet, mencari pet, menghapus pet, dan menampilkan riwayat aktivitas.
-- Setiap pet memiliki linked list tersendiri untuk menyimpan riwayat aktivitasnya.
+## Mekanik
 
-### 2. Activity Queue — Menggunakan struktur data linear *Queue* (`queue.h`, `queue.cpp`)
+| Aktivitas | Hunger | Happiness | Energy |
+|---|---|---|---|
+| Feed | -25 | - | - |
+| Play | - | +20 | -15 |
+| Sleep | - | - | +30 |
 
-Yang digunakan untuk mengelola antrean aktivitas pet yang akan diproses nantinya. Kami menggunakan prinsip *First In, First Out* (FIFO).
+Semua status dibatasi 0 sampai 100 oleh `clampStatus`. Pet baru dimulai dengan 50/50/50.
 
-- **Data Queue:** ID pet dan jenis aktivitas.
-- **Operasi:** Menambahkan aktivitas ke antrean (*enqueue*), menampilkan antrean, dan memproses aktivitas (*dequeue*).
-- Aktivitas yang dimasukkan lebih dahulu akan diproses lebih dahulu, kemudian kondisi pet akan diperbarui dan aktivitasnya disimpan ke dalam riwayat.
+## Menu
 
----
+1. Add Pet
+2. View All Pets
+3. Add Activity to Queue
+4. View Activity Queue
+5. Process Activity
+6. View Pet Activity History
+7. Delete Pet
+8. Smart Pet Care (pet paling lapar, sedih, dan mengantuk dalam satu traversal)
+0. Exit
 
-## Mekanik Game
+## Kompilasi
 
-Game ini mengadaptasi mekanik perawatan hewan peliharaan dari game virtual pet seperti Pou.
+```
+g++ -std=c++11 -o VirtualPet main.cpp pet.cpp queue.cpp
+```
 
-- **Feed:** Mengurangi hunger pet.
-- **Play:** Menambah happiness dan mengurangi energy.
-- **Sleep:** Menambah energy.
-- Kondisi pet akan berubah sesuai aktivitas yang dilakukan.
-
----
-
-## Struktur Direktori Proyek
+## Struktur Direktori
 
 ```text
 VirtualPet/
-├── main.cpp       # Menu utama dan integrasi program
-├── pet.h         # Deklarasi struktur data pet dan activity history
-├── pet.cpp       # Implementasi Multi Linked List dan pengelolaan pet
-├── queue.h      # Deklarasi struktur data Queue aktivitas
-├── queue.cpp    # Implementasi Queue dan pengelolaan antrean aktivitas
-└── README.md    # Dokumentasi proyek
+├── main.cpp    # Menu utama dan integrasi program
+├── pet.h       # Tipe bentukan dan deklarasi Multi Linked List
+├── pet.cpp     # Implementasi Multi Linked List, status pet, Smart Pet Care
+├── queue.h     # Tipe bentukan dan deklarasi Queue
+├── queue.cpp   # Implementasi Queue dan pembersihan antrean
+└── README.md   # Dokumentasi proyek
 ```
 
----
+## Anggota dan Kontribusi
 
-## Anggota Kelompok
-1. dhiafah syasya 103052500036
-2. cherya sefti rizkyana 103052500086
-3. marsha deviana widodo 103052500073
+| Anggota | NIM | Kontribusi |
+|---|---|---|
+| Dhiafah Syasya Fristi Ramadhani | 103052500036 | pet.h, pet.cpp (Multi Linked List, status pet, Smart Pet Care), README |
+| Cherya Sefti Rizkyana | 103052500086 | queue.h, queue.cpp (Queue FIFO, removeActivitiesForPet, clearQueue) |
+| Marsha Deviana Widodo | 103052500073 | main.cpp (menu, validasi input, integrasi), pengujian |

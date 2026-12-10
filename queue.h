@@ -22,6 +22,7 @@ bool isEmpty(Queue Q);
 void enqueue(Queue &Q, int idPet, const string &aktivitas);
 bool dequeue(Queue &Q, int &idPet, string &aktivitas);
 void printQueue(Queue Q);
+void removeActivitiesForPet(Queue &Q, int idPet);
 void clearQueue(Queue &Q);
 
 #endif

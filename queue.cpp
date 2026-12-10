@@ -60,6 +60,32 @@ void printQueue(Queue Q) {
     }
 }
 
+// Menghapus semua aktivitas milik satu Pet dari antrean (dipakai saat Pet dihapus)
+void removeActivitiesForPet(Queue &Q, int idPet) {
+    QueueNode *prev = NULL;
+    QueueNode *P = Q.front;
+
+    while (P != NULL) {
+        QueueNode *next = P->next;
+
+        if (P->idPet == idPet) {
+            if (prev == NULL) {
+                Q.front = next;
+            } else {
+                prev->next = next;
+            }
+            if (P == Q.rear) {
+                Q.rear = prev;
+            }
+            delete P;
+        } else {
+            prev = P;
+        }
+
+        P = next;
+    }
+}
+
 void clearQueue(Queue &Q) {
     int idPet;
     string aktivitas;

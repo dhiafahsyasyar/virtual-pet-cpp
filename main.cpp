@@ -1,252 +1,292 @@
 #include <iostream>
 #include <limits>
+#include <string>
+#include <cstdlib>
+#include <ctime>
 #include "pet.h"
 #include "queue.h"
 
 using namespace std;
 
-// Input angka
 int inputAngka() {
     int angka;
-
     while (!(cin >> angka)) {
-        cout << "Input harus berupa angka. Coba lagi: ";
-
+        cout << "  Input harus berupa angka. Coba lagi: ";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
     }
-
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
     return angka;
 }
 
-// Menambahkan Pet
-void addPet(ListPet &L) {
-    PetInfo data;
-
-    cout << "\n===== TAMBAH PET =====\n";
-
-    cout << "Masukkan ID Pet: ";
-    data.id = inputAngka();
-
-    if (findPet(L, data.id) != NULL) {
-        cout << "\nID Pet sudah digunakan.\n";
-        return;
-    }
-
-    cout << "Masukkan nama Pet: ";
-    getline(cin, data.nama);
-
-    cout << "Masukkan jenis Pet: ";
-    getline(cin, data.jenis);
-
-    data.hunger = 50;
-    data.happiness = 50;
-    data.energy = 50;
-
-    PetNode *P = allocatePet(data);
-    insertPet(L, P);
-
-    cout << "\nPet berhasil ditambahkan!\n";
+void printLogo() {
+    cout << "\n";
+    cout << "       /\\_/\\\\       _   _ _____ ____  _____ ____  \n";
+    cout << "      ( o.o )      | | | | ____|  _ \\| ____|_   _| \n";
+    cout << "       > ^ <       | |_| |  _| | |_) |  _|   | |   \n";
+    cout << "      /| <3 |\\      |  _  | |___|  _ <| |___  | |   \n";
+    cout << "     (_|___|_)     |_| |_|_____|_| \\_\\_____| |_|   \n";
+    cout << "          ~ ~ ~  TAKE CARE, SHARE THE LOVE  ~ ~ ~\n";
+    cout << "             ~<3~<3~ VIRTUAL PET ~<3~<3~\n\n";
 }
 
-// Menambahkan aktivitas ke Queue
-void addActivity(ListPet L, Queue &Q) {
-    int id;
-    int pilihan;
-    string aktivitas;
+void printSection(const string &judul) {
+    cout << "\n  ~<3~<3~ " << judul << " ~<3~<3~\n";
+}
 
-    cout << "\n===== TAMBAH AKTIVITAS =====\n";
+void addPet(ListPet &L) {
+    int jumlah;
+    printSection("TAMBAH SAHABAT BARU");
+    cout << "  Mau menambahkan berapa Pet? ";
+    jumlah = inputAngka();
 
-    if (L.first == NULL) {
-        cout << "Belum ada Pet. Tambahkan Pet terlebih dahulu.\n";
+    if (jumlah <= 0) {
+        cout << "  Jumlah Pet harus lebih dari 0.\n";
         return;
     }
 
-    showAllPets(L);
+    for (int i = 1; i <= jumlah; i++) {
+        bool berhasil = false;
+        while (!berhasil) {
+            PetInfo data;
+            cout << "\n  --- Data Pet " << i << " dari " << jumlah << " ---\n";
+            cout << "  Masukkan ID Pet (angka positif): ";
+            data.id = inputAngka();
 
-    cout << "\nMasukkan ID Pet: ";
+            if (data.id <= 0) {
+                cout << "  ID harus lebih besar dari 0. Ulangi data Pet ini.\n";
+                continue;
+            }
+            if (findPet(L, data.id) != NULL) {
+                cout << "  ID sudah digunakan. Gunakan ID lain.\n";
+                continue;
+            }
+
+            cout << "  Masukkan nama Pet : ";
+            getline(cin, data.nama);
+            if (data.nama.empty()) {
+                cout << "  Nama tidak boleh kosong. Ulangi data Pet ini.\n";
+                continue;
+            }
+
+            cout << "  Masukkan jenis Pet: ";
+            getline(cin, data.jenis);
+            if (data.jenis.empty()) {
+                cout << "  Jenis tidak boleh kosong. Ulangi data Pet ini.\n";
+                continue;
+            }
+
+            // Status awal dibuat acak agar setiap Pet memiliki kondisi berbeda.
+            data.hunger = rand() % 81 + 20;
+            data.happiness = rand() % 81 + 20;
+            data.energy = rand() % 81 + 20;
+
+            insertPet(L, allocatePet(data));
+            cout << "  <3 " << data.nama << " berhasil bergabung!\n";
+            berhasil = true;
+        }
+    }
+    cout << "\n  Selesai! " << jumlah << " Pet berhasil ditambahkan. <3\n";
+}
+
+void addActivity(ListPet L, Queue &Q) {
+    if (L.first == NULL) {
+        cout << "\n  Tambahkan Pet terlebih dahulu.\n";
+        return;
+    }
+
+    int id, pilihan;
+    string aktivitas;
+    showAllPets(L);
+    cout << "\n  Masukkan ID Pet: ";
     id = inputAngka();
 
     PetNode *P = findPet(L, id);
-
     if (P == NULL) {
-        cout << "\nPet tidak ditemukan.\n";
+        cout << "  Pet tidak ditemukan.\n";
         return;
     }
 
-    cout << "\nPilih aktivitas:\n";
-    cout << "1. Feed\n";
-    cout << "2. Play\n";
-    cout << "3. Sleep\n";
-    cout << "Pilihan: ";
-
+    printSection("PILIH AKTIVITAS");
+    cout << "  1. Feed  - Beri makan\n";
+    cout << "  2. Play  - Ajak bermain\n";
+    cout << "  3. Sleep - Ajak tidur\n";
+    cout << "  Pilihan: ";
     pilihan = inputAngka();
 
-    if (pilihan == 1) {
-        aktivitas = "Feed";
-    } else if (pilihan == 2) {
-        aktivitas = "Play";
-    } else if (pilihan == 3) {
-        aktivitas = "Sleep";
-    } else {
-        cout << "\nPilihan aktivitas tidak valid.\n";
+    if (pilihan == 1) aktivitas = "Feed";
+    else if (pilihan == 2) aktivitas = "Play";
+    else if (pilihan == 3) aktivitas = "Sleep";
+    else {
+        cout << "  Pilihan aktivitas tidak valid.\n";
         return;
     }
 
     enqueue(Q, id, aktivitas);
-
-    cout << "\nAktivitas berhasil masuk ke antrean!\n";
+    cout << "  <3 " << aktivitas << " untuk " << P->info.nama
+         << " masuk ke antrean!\n";
 }
 
-// Memproses aktivitas dari Queue
 void processActivity(ListPet L, Queue &Q) {
     if (isEmpty(Q)) {
-        cout << "\nTidak ada aktivitas yang dapat diproses.\n";
+        cout << "\n  Antrean aktivitas kosong.\n";
         return;
     }
 
-    int id;
+    int idPet;
     string aktivitas;
+    dequeue(Q, idPet, aktivitas);
+    PetNode *P = findPet(L, idPet);
 
-    // Mengambil dan menghapus antrean paling depan (FIFO)
-    dequeue(Q, id, aktivitas);
-
-    // Validasi ulang idPet saat diproses
-    PetNode *pet = findPet(L, id);
-
-    if (pet == NULL) {
-        cout << "\nPet tidak ditemukan. Aktivitas dibatalkan.\n";
+    if (P == NULL) {
+        cout << "  Pet tidak ditemukan. Aktivitas dilewati.\n";
         return;
     }
 
-    cout << "\n===== MEMPROSES AKTIVITAS =====\n";
+    printSection("MEMPROSES AKTIVITAS");
+    cout << "  " << aktivitas << " untuk " << P->info.nama << "...\n";
+    updatePetStatus(P, aktivitas);
+    insertActivityHistory(P, aktivitas);
 
-    cout << "Pet       : " << pet->info.nama << endl;
-    cout << "Aktivitas : " << aktivitas << endl;
-
-    updatePetStatus(pet, aktivitas);
-
-    // Menambahkan aktivitas ke riwayat MLL
-    insertActivityHistory(pet, aktivitas);
-
-    cout << "\nStatus Pet berhasil diperbarui!\n";
-
-    cout << "\nHunger    : " << pet->info.hunger;
-    cout << "\nHappiness : " << pet->info.happiness;
-    cout << "\nEnergy    : " << pet->info.energy << endl;
+    cout << "\n  ~ Status terbaru " << P->info.nama << " ~\n";
+    cout << "  Hunger    : " << P->info.hunger << "/100\n";
+    cout << "  Happiness : " << P->info.happiness << "/100\n";
+    cout << "  Energy    : " << P->info.energy << "/100\n";
+    cout << "  Aktivitas selesai dan masuk ke riwayat. <3\n";
 }
 
-// Menghapus Pet
-void removePet(ListPet &L, Queue &Q) {
-    int id;
+void manageActivity(ListPet L, Queue &Q) {
+    int pilihan;
+    do {
+        printSection("MANAGE ACTIVITY");
+        cout << "  1. Add Activity to Queue\n";
+        cout << "  2. View Activity Queue\n";
+        cout << "  3. Process Activity\n";
+        cout << "  0. Back to Main Menu\n";
+        cout << "  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n";
+        cout << "  Choose: ";
+        pilihan = inputAngka();
 
+        if (pilihan == 1) addActivity(L, Q);
+        else if (pilihan == 2) printQueue(Q);
+        else if (pilihan == 3) processActivity(L, Q);
+        else if (pilihan != 0) cout << "  Pilihan tidak valid.\n";
+    } while (pilihan != 0);
+}
+
+void viewPetHistory(ListPet L) {
     if (L.first == NULL) {
-        cout << "\nBelum ada Pet.\n";
+        cout << "\n  Belum ada Pet.\n";
         return;
     }
-
+    int id;
     showAllPets(L);
-
-    cout << "\nMasukkan ID Pet yang ingin dihapus: ";
+    cout << "\n  Masukkan ID Pet untuk melihat riwayat: ";
     id = inputAngka();
-
-    if (findPet(L, id) == NULL) {
-        cout << "\nPet tidak ditemukan.\n";
-        return;
-    }
-
-    // Hapus antrean milik Pet tersebut
-    removeActivitiesForPet(Q, id);
-
-    // Hapus Pet beserta riwayatnya
-    deletePet(L, id);
-
-    cout << "\nPet berhasil dihapus beserta riwayat dan antreannya.\n";
+    showPetHistory(findPet(L, id));
 }
 
-// Menu utama
+void smartPetCare(ListPet L, Queue &Q) {
+    if (L.first == NULL) {
+        cout << "\n  Belum ada Pet. Tambahkan Pet terlebih dahulu.\n";
+        return;
+    }
+
+    int pilihan, keputusan, id;
+    string aktivitas;
+    PetNode *recommended = NULL;
+    PetNode *selected = NULL;
+
+    printSection("SMART PET CARE");
+    cout << "  1. Feed the Hungriest Pet\n";
+    cout << "  2. Play with the Saddest Pet\n";
+    cout << "  3. Sleep for the Tiredest Pet\n";
+    cout << "  0. Back\n";
+    cout << "  Choose: ";
+    pilihan = inputAngka();
+
+    if (pilihan == 1) {
+        recommended = findMostHungryPet(L);
+        aktivitas = "Feed";
+        cout << "\n  [REKOMENDASI] Pet paling lapar: " << recommended->info.nama
+             << " (Hunger: " << recommended->info.hunger << "/100)\n";
+    } else if (pilihan == 2) {
+        recommended = findSaddestPet(L);
+        aktivitas = "Play";
+        cout << "\n  [REKOMENDASI] Pet paling sedih: " << recommended->info.nama
+             << " (Happiness: " << recommended->info.happiness << "/100)\n";
+    } else if (pilihan == 3) {
+        recommended = findSleepiestPet(L);
+        aktivitas = "Sleep";
+        cout << "\n  [REKOMENDASI] Pet paling lelah: " << recommended->info.nama
+             << " (Energy: " << recommended->info.energy << "/100)\n";
+    } else if (pilihan == 0) return;
+    else {
+        cout << "  Pilihan tidak valid.\n";
+        return;
+    }
+
+    cout << "\n  1. Use Recommendation\n";
+    cout << "  2. Choose Another Pet\n";
+    cout << "  0. Cancel\n";
+    cout << "  Choose: ";
+    keputusan = inputAngka();
+
+    if (keputusan == 1) selected = recommended;
+    else if (keputusan == 2) {
+        showAllPets(L);
+        cout << "\n  Masukkan ID Pet pilihan: ";
+        id = inputAngka();
+        selected = findPet(L, id);
+        if (selected == NULL) {
+            cout << "  Pet tidak ditemukan. Aktivitas dibatalkan.\n";
+            return;
+        }
+    } else {
+        cout << "  Aktivitas dibatalkan.\n";
+        return;
+    }
+
+    enqueue(Q, selected->info.id, aktivitas);
+    cout << "\n  <3 " << aktivitas << " untuk " << selected->info.nama
+         << " berhasil ditambahkan ke Queue!\n";
+}
+
 int main() {
     ListPet L;
     Queue Q;
-
     createList(L);
     createQueue(Q);
+    srand(static_cast<unsigned int>(time(NULL)));
 
     int pilihan;
-
     do {
-        cout << "\n================================\n";
-        cout << "          VIRTUAL PET           \n";
-        cout << "================================\n";
-
-        cout << "1. Add Pet\n";
-        cout << "2. View All Pets\n";
-        cout << "3. Add Activity to Queue\n";
-        cout << "4. View Activity Queue\n";
-        cout << "5. Process Activity\n";
-        cout << "6. View Pet Activity History\n";
-        cout << "7. Delete Pet\n";
-        cout << "8. Smart Pet Care\n";
-        cout << "0. Exit\n";
-
-        cout << "================================\n";
-        cout << "Choose Menu: ";
-
+        printLogo();
+        cout << "       . . . . . MAIN MENU . . . . .\n";
+        cout << "       1. Add Pet\n";
+        cout << "       2. View All Pets\n";
+        cout << "       3. Manage Activity\n";
+        cout << "       4. View Pet Activity History\n";
+        cout << "       5. Smart Pet Care\n";
+        cout << "       0. Exit\n";
+        cout << "       ~<3~<3~<3~<3~<3~<3~<3~<3~\n";
+        cout << "       Choose: ";
         pilihan = inputAngka();
 
-        if (pilihan == 1) {
-            addPet(L);
-        }
-
-        else if (pilihan == 2) {
-            showAllPets(L);
-        }
-
-        else if (pilihan == 3) {
-            addActivity(L, Q);
-        }
-
-        else if (pilihan == 4) {
-            printQueue(Q);
-        }
-
-        else if (pilihan == 5) {
-            processActivity(L, Q);
-        }
-
-        else if (pilihan == 6) {
-            int id;
-
-            cout << "\nMasukkan ID Pet: ";
-            id = inputAngka();
-
-            PetNode *P = findPet(L, id);
-            showPetHistory(P);
-        }
-
-        else if (pilihan == 7) {
-            removePet(L, Q);
-        }
-
-        else if (pilihan == 8) {
-            showSmartPetCare(L);
-        }
-
+        if (pilihan == 1) addPet(L);
+        else if (pilihan == 2) showAllPets(L);
+        else if (pilihan == 3) manageActivity(L, Q);
+        else if (pilihan == 4) viewPetHistory(L);
+        else if (pilihan == 5) smartPetCare(L, Q);
         else if (pilihan == 0) {
-            cout << "\nTerima kasih sudah bermain!\n";
+            cout << "\n       <3 Thank you for taking care of your pets! <3\n";
+            cout << "       ~~~~~~~~~ SEE YOU AGAIN ~~~~~~~~~\n";
+        } else {
+            cout << "\n  Pilihan tidak valid. Silakan coba lagi.\n";
         }
-
-        else {
-            cout << "\nPilihan tidak valid. Silakan coba lagi.\n";
-        }
-
     } while (pilihan != 0);
 
-    // Membersihkan sisa data sebelum program selesai
     clearQueue(Q);
     deleteAllPets(L);
-
     return 0;
 }

@@ -1,62 +1,74 @@
-# Virtual Pet Game
+# Virtual Pet - Pou Simulator
 
-Virtual Pet Game adalah permainan simulasi hewan peliharaan berbasis konsol (CLI) dalam bahasa C++. Pemain merawat pet dengan aktivitas *feed*, *play*, dan *sleep*. Setiap aktivitas masuk antrean (FIFO), diproses satu per satu, mengubah kondisi pet, lalu dicatat ke riwayat pet.
+A console-based Virtual Pet game developed in C++ for a Data Structures project. Take care of virtual pets by feeding, playing, and letting them sleep.
 
-**Repositori:** https://github.com/dhiafahsyasyar/virtual-pet-cpp
+## Main Features
 
-## Struktur Data
+1. **Add Pet** — Add multiple pets in one session. Each pet receives a unique ID and randomized initial status.
+2. **View All Pets** — Display every pet and its current Hunger, Happiness, and Energy.
+3. **Manage Activity** — Add activities to the queue, view pending activities, and process them in FIFO order.
+4. **View Pet Activity History** — View completed activities for a selected pet.
+5. **Smart Pet Care** — Find the pet that needs attention most:
+   - Most Hungry Pet: lowest Hunger value (Feed).
+   - Saddest Pet: lowest Happiness (Play).
+   - Sleepiest Pet: lowest Energy (Sleep).
+   Users can follow the recommendation or choose another pet.
 
-| Struktur | Berkas | Fungsi |
-|---|---|---|
-| Multi Linked List (nonlinier) | `pet.h`, `pet.cpp` | Parent `PetNode` (data pet) menunjuk ke child list `ActivityNode` (riwayat aktivitas) |
-| Queue (linier, FIFO) | `queue.h`, `queue.cpp` | Antrean aktivitas yang menunggu diproses (`idPet` + aktivitas) |
+## Data Structures
 
-Queue hanya menyimpan ID pet, sehingga saat aktivitas diproses pet dicari ulang dengan `findPet`. Saat pet dihapus, `removeActivitiesForPet` membuang aktivitasnya dari antrean.
+### Multi Linked List (Nonlinear)
+The parent linked list stores Pet nodes. Each Pet node points to a child linked list containing that pet's completed activity history.
 
-## Mekanik
+### Queue (Linear)
+The activity queue uses FIFO (First In, First Out). The first activity added is the first one processed.
 
-| Aktivitas | Hunger | Happiness | Energy |
-|---|---|---|---|
-| Feed | -25 | - | - |
-| Play | - | +20 | -15 |
-| Sleep | - | - | +30 |
+## Pet Status
 
-Semua status dibatasi 0 sampai 100 oleh `clampStatus`. Pet baru dimulai dengan 50/50/50.
+All status values range from 0 to 100. New pets receive randomized starting values between 20 and 100.
 
-## Menu
+| Activity | Effect |
+|---|---|
+| Feed | Hunger increases by 25 (0 = starving, 100 = full) |
+| Play | Happiness increases by 20; Energy decreases by 15 |
+| Sleep | Energy increases by 30 |
 
-1. Add Pet
-2. View All Pets
-3. Add Activity to Queue
-4. View Activity Queue
-5. Process Activity
-6. View Pet Activity History
-7. Delete Pet
-8. Smart Pet Care (pet paling lapar, sedih, dan mengantuk dalam satu traversal)
-0. Exit
+Status values are clamped between 0 and 100.
 
-## Kompilasi
-
-```
-g++ -std=c++11 -o VirtualPet main.cpp pet.cpp queue.cpp
-```
-
-## Struktur Direktori
+## Project Structure
 
 ```text
 VirtualPet/
-├── main.cpp    # Menu utama dan integrasi program
-├── pet.h       # Tipe bentukan dan deklarasi Multi Linked List
-├── pet.cpp     # Implementasi Multi Linked List, status pet, Smart Pet Care
-├── queue.h     # Tipe bentukan dan deklarasi Queue
-├── queue.cpp   # Implementasi Queue dan pembersihan antrean
-└── README.md   # Dokumentasi proyek
+├── main.cpp
+├── pet.h
+├── pet.cpp
+├── queue.h
+├── queue.cpp
+└── README.md
 ```
 
-## Anggota dan Kontribusi
+## Compile and Run
 
-| Anggota | NIM | Kontribusi |
-|---|---|---|
-| Dhiafah Syasya Fristi Ramadhani | 103052500036 | pet.h, pet.cpp (Multi Linked List, status pet, Smart Pet Care), README |
-| Cherya Sefti Rizkyana | 103052500086 | queue.h, queue.cpp (Queue FIFO, removeActivitiesForPet, clearQueue) |
-| Marsha Deviana Widodo | 103052500073 | main.cpp (menu, validasi input, integrasi), pengujian |
+```bash
+g++ -std=c++11 -Wall -Wextra main.cpp pet.cpp queue.cpp -o VirtualPet
+```
+
+Windows:
+```bash
+VirtualPet.exe
+```
+
+Linux/macOS:
+```bash
+./VirtualPet
+```
+
+## Notes
+
+- Pet IDs must be unique positive integers.
+- Status changes only when an activity is processed from the Queue.
+- Completed activities are stored in the selected Pet's child list in the Multi Linked List.
+- If multiple pets share the same extreme status, the first one in the parent list is recommended.
+- Data is stored in memory and is not saved after the program exits.
+
+---
+**Virtual Pet - Pou Simulator** | C++ Data Structures Project

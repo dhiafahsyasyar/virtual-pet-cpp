@@ -26,20 +26,15 @@ void insertPet(ListPet &L, PetNode *P) {
         L.first = P;
         return;
     }
-
     PetNode *Q = L.first;
-    while (Q->next != NULL) {
-        Q = Q->next;
-    }
+    while (Q->next != NULL) Q = Q->next;
     Q->next = P;
 }
 
 PetNode* findPet(ListPet L, int id) {
     PetNode *P = L.first;
     while (P != NULL) {
-        if (P->info.id == id) {
-            return P;
-        }
+        if (P->info.id == id) return P;
         P = P->next;
     }
     return NULL;
@@ -47,173 +42,118 @@ PetNode* findPet(ListPet L, int id) {
 
 void insertActivityHistory(PetNode *P, const string &aktivitas) {
     if (P == NULL) return;
-
     ActivityInfo data;
     data.aktivitas = aktivitas;
-
     ActivityNode *N = allocateActivity(data);
 
     if (P->firstActivity == NULL) {
         P->firstActivity = N;
         return;
     }
-
     ActivityNode *Q = P->firstActivity;
-    while (Q->next != NULL) {
-        Q = Q->next;
-    }
+    while (Q->next != NULL) Q = Q->next;
     Q->next = N;
-}
-
-int clampStatus(int nilai) {
-    int hasil = nilai;
-    if (hasil < 0) {
-        hasil = 0;
-    } else if (hasil > 100) {
-        hasil = 100;
-    }
-    return hasil;
 }
 
 void updatePetStatus(PetNode *P, const string &aktivitas) {
     if (P == NULL) return;
 
     if (aktivitas == "Feed") {
-        P->info.hunger = clampStatus(P->info.hunger - 25);
-        cout << P->info.nama << " sudah diberi makan!\n";
+        P->info.hunger += 25;
+        if (P->info.hunger > 100) P->info.hunger = 100;
+        cout << "\n  <3 " << P->info.nama << " sudah diberi makan. Nyam nyam!\n";
     } else if (aktivitas == "Play") {
-        P->info.happiness = clampStatus(P->info.happiness + 20);
-        P->info.energy = clampStatus(P->info.energy - 15);
-        cout << P->info.nama << " sudah bermain!\n";
+        P->info.happiness += 20;
+        P->info.energy -= 15;
+        if (P->info.happiness > 100) P->info.happiness = 100;
+        if (P->info.energy < 0) P->info.energy = 0;
+        cout << "\n  <3 " << P->info.nama << " senang bermain!\n";
     } else if (aktivitas == "Sleep") {
-        P->info.energy = clampStatus(P->info.energy + 30);
-        cout << P->info.nama << " sudah tidur!\n";
+        P->info.energy += 30;
+        if (P->info.energy > 100) P->info.energy = 100;
+        cout << "\n  zZ " << P->info.nama << " sudah tidur dan memulihkan energi.\n";
     }
 }
 
 void showAllPets(ListPet L) {
     PetNode *P = L.first;
-
     if (P == NULL) {
-        cout << "\nBelum ada Pet yang terdaftar.\n";
+        cout << "\n  ( belum ada Pet yang terdaftar )\n";
         return;
     }
 
-    cout << "\n============== DAFTAR PET ==============\n";
+    cout << "\n  ~~~~~~~~ DAFTAR SAHABAT PET ~~~~~~~~\n";
     while (P != NULL) {
-        cout << "ID        : " << P->info.id << '\n';
-        cout << "Nama      : " << P->info.nama << '\n';
-        cout << "Jenis     : " << P->info.jenis << '\n';
-        cout << "Hunger    : " << P->info.hunger << "/100\n";
-        cout << "Happiness : " << P->info.happiness << "/100\n";
-        cout << "Energy    : " << P->info.energy << "/100\n";
-        cout << "----------------------------------------\n";
+        cout << "\n  +--------------------------------------+\n";
+        cout << "  |  ID        : " << P->info.id << '\n';
+        cout << "  |  Nama      : " << P->info.nama << '\n';
+        cout << "  |  Jenis     : " << P->info.jenis << '\n';
+        cout << "  |  Hunger    : " << P->info.hunger << "/100\n";
+        cout << "  |  Happiness : " << P->info.happiness << "/100\n";
+        cout << "  |  Energy    : " << P->info.energy << "/100\n";
+        cout << "  +--------------------------------------+\n";
         P = P->next;
     }
 }
 
 void showPetHistory(PetNode *P) {
     if (P == NULL) {
-        cout << "\nPet tidak ditemukan.\n";
+        cout << "\n  Pet tidak ditemukan.\n";
         return;
     }
 
-    cout << "\n======= RIWAYAT AKTIVITAS =======\n";
-    cout << "Pet: " << P->info.nama << '\n';
-
+    cout << "\n  ~~~~~ RIWAYAT AKTIVITAS " << P->info.nama << " ~~~~~\n";
     ActivityNode *Q = P->firstActivity;
     if (Q == NULL) {
-        cout << "Belum ada aktivitas yang selesai dilakukan.\n";
+        cout << "  Belum ada aktivitas yang selesai dilakukan.\n";
         return;
     }
 
     int nomor = 1;
     while (Q != NULL) {
-        cout << nomor << ". " << Q->info.aktivitas << '\n';
+        cout << "  " << nomor << ". " << Q->info.aktivitas << '\n';
         Q = Q->next;
         nomor++;
     }
 }
 
-// Satu traversal untuk mencari pet paling lapar, paling sedih, dan paling mengantuk
-void findCarePriority(ListPet L, PetNode *&hungry, PetNode *&saddest, PetNode *&sleepiest) {
-    hungry = NULL;
-    saddest = NULL;
-    sleepiest = NULL;
-
-    PetNode *P = L.first;
+PetNode* findMostHungryPet(ListPet L) {
+    PetNode *P = L.first, *best = NULL;
     while (P != NULL) {
-        if (hungry == NULL || P->info.hunger > hungry->info.hunger) {
-            hungry = P;
-        }
-        if (saddest == NULL || P->info.happiness < saddest->info.happiness) {
-            saddest = P;
-        }
-        if (sleepiest == NULL || P->info.energy < sleepiest->info.energy) {
-            sleepiest = P;
-        }
+        if (best == NULL || P->info.hunger < best->info.hunger) best = P;
         P = P->next;
     }
+    return best;
 }
 
-void showSmartPetCare(ListPet L) {
-    PetNode *hungry;
-    PetNode *saddest;
-    PetNode *sleepiest;
-
-    findCarePriority(L, hungry, saddest, sleepiest);
-
-    if (hungry == NULL) {
-        cout << "\nBelum ada Pet yang terdaftar.\n";
-        return;
-    }
-
-    cout << "\n======= SMART PET CARE =======\n";
-    cout << "Paling lapar     : " << hungry->info.nama
-         << " (Hunger " << hungry->info.hunger << ") -> saran: Feed\n";
-    cout << "Paling sedih     : " << saddest->info.nama
-         << " (Happiness " << saddest->info.happiness << ") -> saran: Play\n";
-    cout << "Paling mengantuk : " << sleepiest->info.nama
-         << " (Energy " << sleepiest->info.energy << ") -> saran: Sleep\n";
-}
-
-// Membebaskan seluruh riwayat aktivitas (child list) milik satu Pet
-static void deleteActivities(PetNode *P) {
-    ActivityNode *A = P->firstActivity;
-    while (A != NULL) {
-        ActivityNode *temp = A;
-        A = A->next;
-        delete temp;
-    }
-    P->firstActivity = NULL;
-}
-
-// Menghapus satu Pet beserta seluruh riwayatnya
-void deletePet(ListPet &L, int id) {
-    PetNode *prev = NULL;
-    PetNode *P = L.first;
-
-    while (P != NULL && P->info.id != id) {
-        prev = P;
+PetNode* findSaddestPet(ListPet L) {
+    PetNode *P = L.first, *best = NULL;
+    while (P != NULL) {
+        if (best == NULL || P->info.happiness < best->info.happiness) best = P;
         P = P->next;
     }
+    return best;
+}
 
-    if (P != NULL) {
-        if (prev == NULL) {
-            L.first = P->next;
-        } else {
-            prev->next = P->next;
-        }
-        deleteActivities(P);
-        delete P;
+PetNode* findSleepiestPet(ListPet L) {
+    PetNode *P = L.first, *best = NULL;
+    while (P != NULL) {
+        if (best == NULL || P->info.energy < best->info.energy) best = P;
+        P = P->next;
     }
+    return best;
 }
 
 void deleteAllPets(ListPet &L) {
     while (L.first != NULL) {
         PetNode *P = L.first;
         L.first = P->next;
-        deleteActivities(P);
+        ActivityNode *A = P->firstActivity;
+        while (A != NULL) {
+            ActivityNode *temp = A;
+            A = A->next;
+            delete temp;
+        }
         delete P;
     }
 }
